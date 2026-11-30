@@ -2,127 +2,61 @@
   {
     "id": "pizza-1",
     "name": "Margherita",
-    "size": 10,
-    "price": 15.9,
-    "description": "Tomato, mozzarella and basil. A timeless favourite."
+    "description": "Tomato, mozzarella and basil. A timeless favourite.",
+    "prices": {
+      "8": 11.9,
+      "10": 15.9,
+      "14": 25.9
+    }
   },
   {
     "id": "pizza-2",
     "name": "Chicken Supreme",
-    "size": 14,
-    "price": 25.9,
-    "description": "Chicken, mushrooms, peppers and mozzarella."
+    "description": "Chicken, mushrooms, peppers and mozzarella.",
+    "prices": {
+      "8": 11.9,
+      "10": 15.9,
+      "14": 25.9
+    }
   },
   {
     "id": "pizza-3",
     "name": "Hawaiian",
-    "size": 10,
-    "price": 18.9,
-    "description": "Chicken ham, pineapple and melted mozzarella."
+    "description": "Chicken ham, pineapple and melted mozzarella.",
+    "prices": {
+      "8": 14.9,
+      "10": 18.9,
+      "14": 28.9
+    }
   },
   {
     "id": "pizza-4",
     "name": "Mushroom Garden",
-    "size": 8,
-    "price": 11.9,
-    "description": "Mushrooms, peppers and a generous layer of cheese."
+    "description": "Mushrooms, peppers and a generous layer of cheese.",
+    "prices": {
+      "8": 11.9,
+      "10": 15.9,
+      "14": 25.9
+    }
   },
   {
     "id": "pizza-5",
     "name": "Spicy Chicken",
-    "size": 14,
-    "price": 26.9,
-    "description": "Spiced chicken and peppers with a bold tomato base."
+    "description": "Spiced chicken and peppers with a bold tomato base.",
+    "prices": {
+      "8": 12.9,
+      "10": 16.9,
+      "14": 26.9
+    }
   },
   {
     "id": "pizza-6",
     "name": "Four Cheese",
-    "size": 8,
-    "price": 12.9,
-    "description": "A rich blend of cheeses on our signature base."
-  },
-  {
-    "id": "pizza-1-size-8",
-    "name": "Margherita",
-    "size": 8,
-    "price": 11.9,
-    "description": "Tomato, mozzarella and basil. A timeless favourite."
-  },
-  {
-    "id": "pizza-1-size-14",
-    "name": "Margherita",
-    "size": 14,
-    "price": 25.9,
-    "description": "Tomato, mozzarella and basil. A timeless favourite."
-  },
-  {
-    "id": "pizza-2-size-8",
-    "name": "Chicken Supreme",
-    "size": 8,
-    "price": 11.9,
-    "description": "Chicken, mushrooms, peppers and mozzarella."
-  },
-  {
-    "id": "pizza-2-size-10",
-    "name": "Chicken Supreme",
-    "size": 10,
-    "price": 15.9,
-    "description": "Chicken, mushrooms, peppers and mozzarella."
-  },
-  {
-    "id": "pizza-3-size-8",
-    "name": "Hawaiian",
-    "size": 8,
-    "price": 14.9,
-    "description": "Chicken ham, pineapple and melted mozzarella."
-  },
-  {
-    "id": "pizza-3-size-14",
-    "name": "Hawaiian",
-    "size": 14,
-    "price": 28.9,
-    "description": "Chicken ham, pineapple and melted mozzarella."
-  },
-  {
-    "id": "pizza-4-size-10",
-    "name": "Mushroom Garden",
-    "size": 10,
-    "price": 15.9,
-    "description": "Mushrooms, peppers and a generous layer of cheese."
-  },
-  {
-    "id": "pizza-4-size-14",
-    "name": "Mushroom Garden",
-    "size": 14,
-    "price": 25.9,
-    "description": "Mushrooms, peppers and a generous layer of cheese."
-  },
-  {
-    "id": "pizza-5-size-8",
-    "name": "Spicy Chicken",
-    "size": 8,
-    "price": 12.9,
-    "description": "Spiced chicken and peppers with a bold tomato base."
-  },
-  {
-    "id": "pizza-5-size-10",
-    "name": "Spicy Chicken",
-    "size": 10,
-    "price": 16.9,
-    "description": "Spiced chicken and peppers with a bold tomato base."
-  },
-  {
-    "id": "pizza-6-size-10",
-    "name": "Four Cheese",
-    "size": 10,
-    "price": 16.9,
-    "description": "A rich blend of cheeses on our signature base."
-  },
-  {
-    "id": "pizza-6-size-14",
-    "name": "Four Cheese",
-    "size": 14,
-    "price": 26.9,
-    "description": "A rich blend of cheeses on our signature base."
+    "description": "A rich blend of cheeses on our signature base.",
+    "prices": {
+      "8": 12.9,
+      "10": 16.9,
+      "14": 26.9
+    }
   }
 ]

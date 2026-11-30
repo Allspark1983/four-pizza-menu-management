@@ -26,13 +26,17 @@ export default function App() {
   // LO4: Cart records are shared by details, cart, checkout and navigation.
   const [cart, setCart] = useState([]);
   const [order, setOrder] = useState(null);
+  // FLAVOUR_PRICES_V2: canonical flavours for staff; size variants for ordering.
+  const variants = pizzas.flatMap(p => [8,10,14].map(size => ({
+    ...p, flavourId:p.id, id:p.id+'--'+size, size, price:p.prices[size]
+  })));
   const cartItems = cart.flatMap(item => {
-    const pizza = pizzas.find(p => p.id === item.pizzaId);
+    const pizza = variants.find(p => p.id === item.pizzaId);
     return pizza ? [{pizza, quantity:item.quantity}] : [];
   });
   const cartCount = cartItems.reduce((sum, item) => sum + item.quantity, 0);
   function addToCart(pizzaId, quantity) {
-    if(!pizzas.some(p=>p.id===pizzaId) || !Number.isInteger(quantity) || quantity<1 || quantity>10) return;
+    if(!variants.some(p=>p.id===pizzaId) || !Number.isInteger(quantity) || quantity<1 || quantity>10) return;
     setCart(current => current.some(item=>item.pizzaId===pizzaId)
       ? current.map(item=>item.pizzaId===pizzaId ? {...item,quantity:Math.min(10,item.quantity+quantity)} : item)
       : [...current,{pizzaId,quantity}]);
@@ -85,7 +89,7 @@ export default function App() {
   }
   function deletePizza(id) {
     setPizzas(current => current.filter(pizza => pizza.id !== id));
-    removeFromCart(id);
+    setCart(current => current.filter(item => ![8,10,14].some(size => item.pizzaId === id+'--'+size)));
     setNotice('Pizza deleted successfully.');
   }
 
@@ -113,9 +117,9 @@ export default function App() {
       {loading ? <div className="panel p-5" role="status">Loading your menu…</div> : error ? <div className="alert alert-danger" role="alert">{error}<button className="btn btn-outline-danger ms-3" onClick={() => setAttempt(a => a + 1)}>Retry</button></div> :
         // LO5: Customer and staff client-side routes. App remains mounted across route changes.
         <Switch>
-          <Route path="/"><div id="customer-menu"><CustomerMenu pizzas={pizzas} items={cartItems} onAdd={addToCart} onQuantity={changeQuantity} onRemove={removeFromCart}/></div></Route>
-          <Route path="/menu"><div id="customer-menu"><CustomerMenu pizzas={pizzas} items={cartItems} onAdd={addToCart} onQuantity={changeQuantity} onRemove={removeFromCart}/></div></Route>
-          <Route path="/pizza/:id">{params=><PizzaDetails key={params.id} pizza={pizzas.find(p=>p.id===params.id)} onAdd={addToCart}/>}</Route>
+          <Route path="/"><div id="customer-menu"><CustomerMenu pizzas={variants} items={cartItems} onAdd={addToCart} onQuantity={changeQuantity} onRemove={removeFromCart}/></div></Route>
+          <Route path="/menu"><div id="customer-menu"><CustomerMenu pizzas={variants} items={cartItems} onAdd={addToCart} onQuantity={changeQuantity} onRemove={removeFromCart}/></div></Route>
+          <Route path="/pizza/:id">{params=><PizzaDetails key={params.id} pizza={variants.find(p=>p.id===params.id) || variants.find(p=>p.flavourId===params.id)} onAdd={addToCart}/>}</Route>
           <Route path="/cart"><Cart items={cartItems} onQuantity={changeQuantity} onRemove={removeFromCart}/></Route>
           <Route path="/checkout"><Checkout items={cartItems} onPlace={placeOrder}/></Route>
           <Route path="/confirmation"><OrderConfirmation order={order}/></Route>
