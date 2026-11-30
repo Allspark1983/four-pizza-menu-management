@@ -50,7 +50,7 @@ Open the Switch and Route declarations in `src/App.jsx`:
 
 | Path | Component |
 | --- | --- |
-| `/` | Dashboard |
+| `/staff` | Dashboard |
 | `/pizzas` | PizzaMenu |
 | `/add-pizza` | AddPizza |
 | `/edit-pizza/:id` | EditPizza |
@@ -67,7 +67,7 @@ Demonstrate: visit each route, point out URL changes, use browser Back, and save
 | 2–5 | Forms, hooks, validation, and initial JSON request |
 | 5–7 | Reusable components and props |
 | 7–11 | Create, read, update, delete and shared dashboard state |
-| 11–13 | Four routes and navigation |
+| 11–13 | Customer and staff routes and navigation |
 | 13–15 | Testing, limitations and assessor questions |
 
 ## Requirement checklist
@@ -86,3 +86,12 @@ Demonstrate: visit each route, point out URL changes, use browser Back, and save
 ## Course sources
 
 Assessment handout and uploaded lessons 1–12 informed the implementation. Lessons 5–11 directly support forms, lists, effects, CRUD, lifting state and routing. Context API (Lesson 12) is optional and is not used in this version.
+
+## Customer flow evidence
+
+- LO2: CustomerMenu search and size controls, PizzaDetails quantity and Checkout customer fields all use state. Checkout validates name, phone and delivery address.
+- LO3: OrderSummary receives items and method props and is reused in Cart and Checkout.
+- LO4: App owns cart and order state. addToCart, changeQuantity and removeFromCart create new arrays; details, cart, checkout and navigation share those values. Checkout creates a fixed order snapshot before clearing the cart.
+- LO5: Walk through `/` → `/pizza/pizza-1` → `/cart` → `/checkout` → `/confirmation`. Staff dashboard moved to `/staff`; existing staff CRUD routes remain available.
+
+Demonstration: choose two Margherita pizzas, change quantity to three (S$47.70), select delivery (S$52.70), show invalid checkout feedback, fill sample details, then place the demo order. Confirm the cart clears. Repeat with free collection to show the fee changing. State that these are demonstration orders, not real purchases.

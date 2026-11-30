@@ -3,19 +3,56 @@ import axios from 'axios';
 import { Link, Route, Switch, useLocation } from 'wouter';
 import Icon from './components/Icon';
 import Dashboard from './pages/Dashboard';
+import CustomerMenu from './pages/CustomerMenu';
+import PizzaDetails from './pages/PizzaDetails';
+import Cart from './pages/Cart';
+import Checkout from './pages/Checkout';
+import OrderConfirmation from './pages/OrderConfirmation';
+import { unitCents, subtotalCents, deliveryCents } from './utils/order';
 import PizzaMenu from './pages/PizzaMenu';
 import AddPizza from './pages/AddPizza';
 import EditPizza from './pages/EditPizza';
 
 export default function App() {
   const [location] = useLocation();
-  const pageTitle = location === '/' ? 'Overview' : location === '/pizzas' ? 'Pizza menu' : location === '/add-pizza' ? 'Add pizza' : location.startsWith('/edit-pizza/') ? 'Edit pizza' : 'Workspace';
+  const isCustomer = location === '/' || location === '/menu' || location.startsWith('/pizza/') || ['/cart','/checkout','/confirmation'].includes(location);
+  const pageTitle = location === '/staff' ? 'Overview' : location === '/pizzas' ? 'Pizza menu' : location === '/add-pizza' ? 'Add pizza' : location.startsWith('/edit-pizza/') ? 'Edit pizza' : 'Workspace';
   // LO4: Lift records into the common parent; all routes share this source of truth.
   const [pizzas, setPizzas] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
   const [attempt, setAttempt] = useState(0);
+  // LO4: Cart records are shared by details, cart, checkout and navigation.
+  const [cart, setCart] = useState([]);
+  const [order, setOrder] = useState(null);
+  const cartItems = cart.flatMap(item => {
+    const pizza = pizzas.find(p => p.id === item.pizzaId);
+    return pizza ? [{pizza, quantity:item.quantity}] : [];
+  });
+  const cartCount = cartItems.reduce((sum, item) => sum + item.quantity, 0);
+  function addToCart(pizzaId, quantity) {
+    if(!pizzas.some(p=>p.id===pizzaId) || !Number.isInteger(quantity) || quantity<1 || quantity>10) return;
+    setCart(current => current.some(item=>item.pizzaId===pizzaId)
+      ? current.map(item=>item.pizzaId===pizzaId ? {...item,quantity:Math.min(10,item.quantity+quantity)} : item)
+      : [...current,{pizzaId,quantity}]);
+    setNotice('Cart updated. Maximum 10 of each pizza.');
+  }
+  function changeQuantity(pizzaId, quantity) {
+    if(!Number.isInteger(quantity)||quantity<1||quantity>10) return;
+    setCart(current=>current.map(item=>item.pizzaId===pizzaId?{...item,quantity}:item));
+  }
+  function removeFromCart(pizzaId) { setCart(current=>current.filter(item=>item.pizzaId!==pizzaId)); }
+  function placeOrder(customer) {
+    if(!cartItems.length) return false;
+    const subtotal=subtotalCents(cartItems);
+    const delivery=deliveryCents(customer.method,cartItems);
+    setOrder({reference:`DEMO-${crypto.randomUUID().slice(0,8).toUpperCase()}`,customer,
+      items:cartItems.map(({pizza,quantity})=>({id:pizza.id,name:pizza.name,size:pizza.size,unitCents:unitCents(pizza),quantity})),
+      subtotal,delivery,total:subtotal+delivery});
+    setCart([]);setNotice('');
+    return true;
+  }
 
   // LO2: Effect + Axios consume a JSON resource, with cleanup and error handling.
   useEffect(() => {
@@ -48,39 +85,48 @@ export default function App() {
   }
   function deletePizza(id) {
     setPizzas(current => current.filter(pizza => pizza.id !== id));
+    removeFromCart(id);
     setNotice('Pizza deleted successfully.');
   }
 
   return <>
     <a className="skip-link" href="#main">Skip to content</a>
-    <aside className="sidebar" aria-label="Workspace navigation">
-      <Link href="/" className="brand"><img className="brand-logo" src="/images/fourpizza-badge.webp" alt="" /><span><span className="brand-name">four pizza<span className="brand-period">.</span></span><span className="brand-caption">MENU WORKSPACE</span></span></Link>
+    {!isCustomer && <aside className="sidebar" aria-label="Workspace navigation">
+      <Link href="/staff" className="brand"><img className="brand-logo" src="/images/fourpizza-badge.webp" alt="" /><span><span className="brand-name">four pizza<span className="brand-period">.</span></span><span className="brand-caption">MENU WORKSPACE</span></span></Link>
       <div className="nav-label">WORKSPACE</div>
       <nav aria-label="Main navigation" className="main-nav">
-        {[['/', 'Dashboard', 'dashboard'], ['/pizzas', 'Pizza menu', 'pizza'], ['/add-pizza', 'Add pizza', 'plus']].map(([href, label, icon]) => <Link key={href} href={href} className={`nav-link ${location === href ? 'active' : ''}`} aria-current={location === href ? 'page' : undefined}><Icon name={icon} /><span>{label}</span></Link>)}
+        {[['/staff', 'Dashboard', 'dashboard'], ['/pizzas', 'Pizza menu', 'pizza'], ['/add-pizza', 'Add pizza', 'plus']].map(([href, label, icon]) => <Link key={href} href={href} className={`nav-link ${location === href ? 'active' : ''}`} aria-current={location === href ? 'page' : undefined}><Icon name={icon} /><span>{label}</span></Link>)}
       </nav>
+      <Link href="/" className="nav-link mt-3">Customer menu →</Link>
       <div className="sidebar-note"><span className="note-symbol" aria-hidden="true">✦</span><h2>Made for sharing.</h2><p>A little care behind every slice.</p></div>
       <div className="sidebar-footer"><span className="staff-avatar" aria-hidden="true">FP</span><span><strong>Four Pizza team</strong><small>Menu administration</small></span></div>
-    </aside>
-    <div className="workspace">
-    <header className="topbar"><span className="topbar-title">Four Pizza <span>/</span> {pageTitle}</span><span className="demo-badge">Sample menu · SGD</span></header>
-    <main id="main" className="main-content" tabIndex={-1}>
-      {(location === '/' || location === '/pizzas') && <section className="food-banner" aria-labelledby="banner-title">
-        <div className="banner-copy"><p className="banner-kicker">JALAN LOKAM · SINGAPORE</p><h2 id="banner-title">Pizza for the<br/><em>whole table.</em></h2><p>A little care behind every slice.<br/>Your menu, freshly managed.</p><Link href={location === '/' ? '/pizzas' : '/add-pizza'} className="button banner-action">{location === '/' ? 'Explore the menu' : 'Add a pizza'} <span aria-hidden="true">→</span></Link></div>
+    </aside>}
+    {isCustomer && <header className="customer-header"><div className="customer-wrap customer-nav"><Link href="/" className="customer-brand"><img src="/images/fourpizza-badge.webp" alt=""/>Four Pizza<span>.</span></Link><nav aria-label="Customer navigation"><Link href="/">Menu</Link><Link href="/cart">Cart ({cartCount})</Link><Link href="/staff" className="staff-entry">Staff workspace</Link></nav></div></header>}
+    <div className={isCustomer ? 'customer-workspace' : 'workspace'}>
+    {!isCustomer && <header className="topbar"><span className="topbar-title">Four Pizza <span>/</span> {pageTitle}</span><span className="demo-badge">Sample menu · SGD</span></header>}
+    <main id="main" className={isCustomer ? "customer-wrap customer-main" : "main-content"} tabIndex={-1}>
+      {(location === '/' || location === '/menu' || location === '/staff' || location === '/pizzas') && <section className="food-banner" aria-labelledby="banner-title">
+        <div className="banner-copy"><p className="banner-kicker">JALAN LOKAM · SINGAPORE</p><h2 id="banner-title">Pizza for the<br/><em>whole table.</em></h2><p>A little care behind every slice.<br/>{isCustomer ? 'Pick a favourite. Bring everyone together.' : 'Your menu, freshly managed.'}</p><Link href={isCustomer ? '#customer-menu' : '/pizzas'} className="button banner-action">{isCustomer ? 'Explore the menu' : 'Manage the menu'} <span aria-hidden="true">→</span></Link></div>
         <img className="banner-image" src="/images/pizza-hero.webp" alt="Pepperoni pizza with a slice being lifted" fetchPriority="high"/>
       </section>}
       {notice && <div className="alert alert-success d-flex justify-content-between align-items-center" role="status">{notice}<button type="button" className="btn-close" aria-label="Dismiss notification" onClick={() => setNotice('')} /></div>}
       {loading ? <div className="panel p-5" role="status">Loading your menu…</div> : error ? <div className="alert alert-danger" role="alert">{error}<button className="btn btn-outline-danger ms-3" onClick={() => setAttempt(a => a + 1)}>Retry</button></div> :
-        // LO5: Four client-side routes. App remains mounted across route changes.
+        // LO5: Customer and staff client-side routes. App remains mounted across route changes.
         <Switch>
-          <Route path="/"><Dashboard pizzas={pizzas} /></Route>
+          <Route path="/"><div id="customer-menu"><CustomerMenu pizzas={pizzas}/></div></Route>
+          <Route path="/menu"><div id="customer-menu"><CustomerMenu pizzas={pizzas}/></div></Route>
+          <Route path="/pizza/:id">{params=><PizzaDetails key={params.id} pizza={pizzas.find(p=>p.id===params.id)} onAdd={addToCart}/>}</Route>
+          <Route path="/cart"><Cart items={cartItems} onQuantity={changeQuantity} onRemove={removeFromCart}/></Route>
+          <Route path="/checkout"><Checkout items={cartItems} onPlace={placeOrder}/></Route>
+          <Route path="/confirmation"><OrderConfirmation order={order}/></Route>
+          <Route path="/staff"><Dashboard pizzas={pizzas} /></Route>
           <Route path="/pizzas"><PizzaMenu pizzas={pizzas} onDelete={deletePizza} /></Route>
           <Route path="/add-pizza"><AddPizza onSave={addPizza} /></Route>
           <Route path="/edit-pizza/:id">{params => <EditPizza id={params.id} pizzas={pizzas} onSave={updatePizza} />}</Route>
-          <Route><h1>Page not found</h1><Link href="/">Return to dashboard</Link></Route>
+          <Route><h1>Page not found</h1><Link href="/">Return to menu</Link></Route>
         </Switch>}
     </main>
-    <footer className="workspace-footer"><span>Four Pizza menu workspace</span><span>Assessment edition · Changes reset on refresh</span></footer>
+    <footer className="workspace-footer"><span>Four Pizza · Jalan Lokam</span><span>Demo only · No payment or real orders · Resets on refresh</span></footer>
     </div>
   </>;
 }

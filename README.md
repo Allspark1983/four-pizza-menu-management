@@ -1,6 +1,6 @@
 # Four Pizza Menu Management
 
-A React single-page application for the Modern Frameworks for Software Development assessment. Staff can view, search, add, edit and delete sample pizza menu records.
+A React single-page application for the Modern Frameworks for Software Development assessment. Customers can browse pizzas, manage a cart and complete demonstration checkout. Staff can view, search, add, edit and delete sample pizza menu records.
 
 ## Run in GitHub Codespaces
 
@@ -57,3 +57,21 @@ Submit this repository URL and a ZIP of the source and required assets through L
 The dark-green sidebar, terracotta actions, dashboard panels and size illustrations are adapted from the supplied FourPizza_Backend_Assignment_Submission.zip. The EJS interface is rebuilt as React components; this version still uses local JSON and parent-owned state, not the original backend.
 
 The original pizza-hero.webp and fourpizza-badge.webp assets are reused from the fourpizza-database-assignment repository. The banner and interface use tomato red (#C63D2F), warm cream (#FFF6E8), charcoal (#252525), white and golden crust (#E8B45B).
+
+## Customer journey and routes
+
+| Route | View |
+| --- | --- |
+| `/` or `/menu` | Customer menu |
+| `/pizza/:id` | Pizza details and quantity |
+| `/cart` | View, change and remove cart items |
+| `/checkout` | Validated customer and fulfilment form |
+| `/confirmation` | Snapshot of the most recent demonstration order |
+| `/staff` | Staff dashboard |
+| `/pizzas` | Staff menu CRUD |
+| `/add-pizza` | Add menu record |
+| `/edit-pizza/:id` | Edit menu record |
+
+The customer storefront is now the home page. Staff workspace is linked in its header and is an unprotected assessment interface, not an authenticated area.
+
+Cart quantities are limited to 10 per pizza. Cart records reference the shared menu, so staff price changes are reflected in the cart and deleting a pizza also removes it from the cart. Totals use integer cents. Delivery adds an illustrative S$5.00; collection is free. Checkout requires a name, an 8–15 digit phone number and an address for delivery. Use sample contact details. Placing a demonstration order stores an in-memory snapshot and clears the cart. No payment or order is sent to the shop. Refresh resets the cart and confirmation as well as menu edits.
