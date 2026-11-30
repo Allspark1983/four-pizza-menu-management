@@ -113,8 +113,8 @@ export default function App() {
       {loading ? <div className="panel p-5" role="status">Loading your menu…</div> : error ? <div className="alert alert-danger" role="alert">{error}<button className="btn btn-outline-danger ms-3" onClick={() => setAttempt(a => a + 1)}>Retry</button></div> :
         // LO5: Customer and staff client-side routes. App remains mounted across route changes.
         <Switch>
-          <Route path="/"><div id="customer-menu"><CustomerMenu pizzas={pizzas}/></div></Route>
-          <Route path="/menu"><div id="customer-menu"><CustomerMenu pizzas={pizzas}/></div></Route>
+          <Route path="/"><div id="customer-menu"><CustomerMenu pizzas={pizzas} items={cartItems} onAdd={addToCart} onQuantity={changeQuantity} onRemove={removeFromCart}/></div></Route>
+          <Route path="/menu"><div id="customer-menu"><CustomerMenu pizzas={pizzas} items={cartItems} onAdd={addToCart} onQuantity={changeQuantity} onRemove={removeFromCart}/></div></Route>
           <Route path="/pizza/:id">{params=><PizzaDetails key={params.id} pizza={pizzas.find(p=>p.id===params.id)} onAdd={addToCart}/>}</Route>
           <Route path="/cart"><Cart items={cartItems} onQuantity={changeQuantity} onRemove={removeFromCart}/></Route>
           <Route path="/checkout"><Checkout items={cartItems} onPlace={placeOrder}/></Route>

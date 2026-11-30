@@ -75,3 +75,7 @@ The original pizza-hero.webp and fourpizza-badge.webp assets are reused from the
 The customer storefront is now the home page. Staff workspace is linked in its header and is an unprotected assessment interface, not an authenticated area.
 
 Cart quantities are limited to 10 per pizza. Cart records reference the shared menu, so staff price changes are reflected in the cart and deleting a pizza also removes it from the cart. Totals use integer cents. Delivery adds an illustrative S$5.00; collection is free. Checkout requires a name, an 8–15 digit phone number and an address for delivery. Use sample contact details. Placing a demonstration order stores an in-memory snapshot and clears the cart. No payment or order is sent to the shop. Refresh resets the cart and confirmation as well as menu edits.
+
+### Single-page ordering
+
+Customers now select quantities and add pizzas directly from the home menu. A sticky desktop order panel supports quantity changes, removal and checkout without leaving the menu. On mobile, a fixed review button shows the item count and subtotal and jumps to the order panel. Search and size filters keep the current order. The separate details and cart routes remain available; they are optional in the primary ordering journey.

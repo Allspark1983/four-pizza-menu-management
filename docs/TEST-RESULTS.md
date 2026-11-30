@@ -30,3 +30,7 @@ Food-brand palette and original pizza banner added. Production build and browser
 ## Customer flow verification — 30 November 2026
 
 Production build passed. Browser checks passed for customer search and size filters, details quantity, cart additions and quantity updates, a limit of 10, delivery and collection totals, required-name/phone/address validation, confirmation and cart clearing, shared staff creation and editing, staff deletion removing a cart item, empty checkout and missing-page guards, and 390-pixel layouts. No uncaught browser page errors occurred. Illustrative totals checked: three S$15.90 pizzas = S$47.70; delivery = S$52.70; one pizza collected = S$15.90.
+
+## Single-page ordering update — 30 November 2026
+
+Production build passed. Browser checks passed for multiple additions on the menu without navigation, shared header counts, inline quantity changes and removal, the ten-per-pizza limit, filtering while retaining the order, mobile review navigation, checkout access, and a 390px viewport without horizontal overflow. No uncaught browser errors were observed. Desktop and mobile layouts were visually reviewed.
