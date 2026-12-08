@@ -1,0 +1,60 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { once } from 'node:events';
+import { openDatabase, readMenu } from './db.js';
+import { createApp } from './app.js';
+test('persistent menu and safe order lifecycle',async()=>{
+ const temp=mkdtempSync(join(tmpdir(),'fourpizza-api-test-')),filename=join(temp,'test.sqlite'),token='test-only-'.repeat(8);
+ let db=openDatabase(filename),server;
+ try {
+  const count=readMenu(db).length;assert.ok(count>0);
+  server=createApp(db,token).listen(0,'127.0.0.1');await once(server,'listening');
+  const base='http://127.0.0.1:'+server.address().port;
+  async function call(route,method='GET',body,staff=false,key){
+   const response=await fetch(base+route,{method,headers:{...(body?{'content-type':'application/json'}:{}),...(staff?{authorization:'Bearer '+token}:{}),...(key?{'idempotency-key':key}:{})},body:body?JSON.stringify(body):undefined});
+   return {status:response.status,data:response.status===204?null:await response.json()};
+  }
+  assert.equal((await call('/api/health')).data.ok,true);
+  const menu=(await call('/api/pizzas')).data,pizza=menu[0];
+  assert.equal((await call('/api/orders')).status,401);
+  assert.equal((await call('/api/pizzas','POST',pizza)).status,401);
+  const customer={name:'Test Customer',phone:'81234567',method:'delivery',address:'Test address',notes:'Automated test'};
+  const body={customer,items:[{pizzaId:pizza.id,size:8,quantity:2,price:0}],total:0};
+  assert.equal((await call('/api/orders','POST',{...body,expectedTotalCents:1},false,'price-conflict-000001')).status,409);
+  const key='test-order-key-000001';
+  const created=await call('/api/orders','POST',body,false,key);assert.equal(created.status,201);
+  const originalTotal=Math.round(pizza.prices[8]*100)*2+500;
+  assert.equal(created.data.total,originalTotal);assert.equal(created.data.status,'pending');
+  assert.equal((await call('/api/orders','POST',body,false,key)).status,200);
+  assert.equal((await call('/api/orders','POST',{...body,items:[{pizzaId:pizza.id,size:8,quantity:3}]},false,key)).status,409);
+  assert.equal((await call('/api/orders','POST',{...body,items:[{pizzaId:pizza.id,size:8,quantity:0}]},false,'invalid-quantity-00001')).status,400);
+  const bad={customer,items:[{pizzaId:pizza.id,size:8,quantity:1},{pizzaId:'missing-pizza',size:8,quantity:1}]};
+  assert.equal((await call('/api/orders','POST',bad,false,'missing-pizza-key-001')).status,409);
+  assert.equal((await call('/api/orders','POST',{...body,items:[body.items[0],body.items[0]]},false,'duplicate-lines-00001')).status,400);
+  assert.equal((await call('/api/orders', 'GET',undefined,true)).data.length,1);
+  const updated={...pizza,prices:{...pizza.prices,8:12.34}};
+  assert.equal((await call('/api/pizzas/'+pizza.id,'PUT',updated,true)).status,200);
+  assert.equal((await call('/api/pizzas')).data.find(p=>p.id===pizza.id).prices[8],12.34);
+  assert.equal((await call('/api/orders/'+created.data.id,'GET',undefined,true)).data.total,originalTotal);
+  assert.equal((await call('/api/orders/'+created.data.id+'/status','PATCH',{status:'completed'},true)).status,409);
+  for(const status of ['accepted','preparing','ready','out_for_delivery','completed'])assert.equal((await call('/api/orders/'+created.data.id+'/status','PATCH',{status},true)).status,200);
+  const collection=await call('/api/orders','POST',{customer:{...customer,method:'collection'},items:[{pizzaId:pizza.id,size:10,quantity:1}]},false,'collection-test-00001');
+  assert.equal(collection.status,201);assert.equal(collection.data.delivery,0);
+  assert.equal((await call('/api/pizzas/'+pizza.id,'DELETE',undefined,true)).status,204);
+  assert.equal((await call('/api/orders','POST',body,false,'deleted-pizza-key-001')).status,409);
+  assert.equal((await call('/api/orders','POST',body,false,key)).data.id,created.data.id);
+  assert.equal((await call('/api/orders/'+created.data.id,'GET',undefined,true)).data.items[0].name,pizza.name);
+  const added=await call('/api/pizzas','POST',{name:'Test Pizza',description:'Test',prices:{8:10,10:15,14:25}},true);assert.equal(added.status,201);
+  await new Promise(resolve=>server.close(resolve));server=null;db.close();db=null;
+  db=openDatabase(filename);
+  assert.equal(db.prepare('SELECT count(*) AS n FROM orders').get().n,2);
+  assert.equal(db.prepare('SELECT status FROM orders WHERE id=?').get(created.data.id).status,'completed');
+  assert.equal(db.prepare('SELECT price_cents FROM pizza_prices WHERE pizza_id=? AND size=8').get(pizza.id).price_cents,1234);
+  assert.equal(db.prepare('SELECT active FROM pizzas WHERE id=?').get(pizza.id).active,0);
+  assert.ok(readMenu(db).some(p=>p.id===added.data.id));assert.equal(readMenu(db).length,count);
+  console.log('SUCCESS: Database persistence, protected staff access, price snapshots, correct totals, idempotency, validation and order statuses passed.');
+ } finally {if(server)await new Promise(resolve=>server.close(resolve));if(db)db.close();rmSync(temp,{recursive:true,force:true});}
+});

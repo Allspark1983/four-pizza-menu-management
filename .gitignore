@@ -4,3 +4,13 @@ dist/
 .DS_Store
 
 local-backups/
+
+# Local backend data and credentials
+.env
+.env.*
+!.env.example
+data/
+local-backups/
+
+# Temporary diagnostics
+*.diagnostic-backup

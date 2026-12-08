@@ -184,3 +184,14 @@ table { width: 100%; border-collapse: collapse; margin: 0; }
 @media(max-width:1050px){.ordering-layout{grid-template-columns:minmax(0,1fr) 300px}.ordering-layout .col-md-6{width:100%}}
 @media(max-width:767px){.ordering-layout{grid-template-columns:minmax(0,1fr)}.ordering-cart{position:static;max-height:none}.mobile-order-bar{display:flex;justify-content:space-between;gap:12px;position:fixed;bottom:12px;left:12px;right:12px;z-index:20;background:#252525;color:white;padding:16px;border-radius:12px;text-decoration:none;box-shadow:0 4px 20px #0003}.customer-main{padding-bottom:88px}.ordering-cart{margin-bottom:70px}}
 .ordering-layout .btn-primary:disabled{background:#ac786a;border-color:#ac786a;color:#fff;opacity:1}
+
+/* Local store order desk */
+.staff-login{max-width:520px;margin:24px auto}
+.staff-session-bar{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:24px;padding:12px 0;border-bottom:1px solid #e8dfd2}
+.store-orders{display:grid;gap:24px}
+.store-order-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px}
+.store-order-grid p{overflow-wrap:anywhere}
+.order-status{border-radius:20px;padding:6px 12px;font-size:.8rem;font-weight:700;background:#f6ebd6;white-space:nowrap}
+.status-pending{background:#fff0b8;color:#715000}.status-completed{background:#dbeee1;color:#24563a}.status-rejected{background:#f8dada;color:#8b2020}
+.min-width-0{min-width:0}
+@media(max-width:650px){.store-order-grid{grid-template-columns:minmax(0,1fr);gap:16px}.staff-session-bar{flex-wrap:wrap}.store-orders .panel{padding:18px!important}.store-orders h2{font-size:1rem}}
